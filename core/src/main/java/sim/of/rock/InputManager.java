@@ -37,14 +37,14 @@ public class InputManager implements InputProcessor {
             world.nextSelected();
         }
         if (isMouseButtonJustPressed(Input.Buttons.LEFT)) {
-            world.addForeGroundObject(new SimObject(mouseX()/100,mouseY()/100));
+            world.addForeGroundObject(new SimObject(mouseX()/100,mouseY()/100,false));
             //System.out.println(camera.position);
         }
         if (isMouseButtonPressed(Input.Buttons.FORWARD)) {
             camera.zoom += delta;
             camera.update();
         }
-        if (isMouseButtonPressed(Input.Buttons.RIGHT)) {
+        if (isMouseButtonPressed(Input.Buttons.BACK)) {
             camera.zoom -= delta;
             camera.update();
         }
@@ -55,7 +55,7 @@ public class InputManager implements InputProcessor {
             world.hideSelected = !world.hideSelected;
         }
         if (isKeyPressed(Input.Keys.SPACE)) {
-            world.getSelected().addAccelerationForceY(100);
+            world.getSelected().addAccelerationForceY(150);
         }
         if (world.freeCam) {
             float dx = 0;

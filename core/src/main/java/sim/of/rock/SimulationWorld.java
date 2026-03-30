@@ -1,5 +1,7 @@
 package sim.of.rock;
 
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 
 import java.util.ArrayList;
@@ -17,7 +19,9 @@ public class SimulationWorld {
     public SimulationWorld(OrthographicCamera camera) {
         this.objects = new ArrayList<>();
         this.backgroundObjects = new ArrayList<>();
-        addForeGroundObject(new Rocket(0,1,false,10));
+        addForeGroundObject(new Rocket(0,2,false,10));
+        // this.objects.get(0).setAy(2);
+        //this.objects.get(0).setVy(-5);
         for (int i = -10; i <= 10; i++) {
             addBackgroundObject(new SimObject(i*10,-0.5f,"grass_low.png",10.1f));
             addBackgroundObject(new SimObject(i*10,-3.5f,"dirt.png",10.1f));
@@ -30,34 +34,49 @@ public class SimulationWorld {
         return selected;
     }
     public void step(float delta) {
+        //reset state
         for (SimObject object : objects) {
-
             object.setAx(0);
-            object.setAy(0);
+            if (!Gdx.input.isKeyPressed(Input.Keys.L))
+                object.setAy(0);
+        }
+        //possible changes from forces here:
+        inputManager.pollInput(this, delta);
 
+        //integration
+        for (SimObject object : objects) {
 
             //apply gravitation
             if (!object.anchored) {
-                object.setAy(-9.81f);
+                if (!Gdx.input.isKeyPressed(Input.Keys.L))
+                    object.addAccelerationForceY(-9.81f*object.getMass());
+            }
+            ///double eta=-1;
+            //if(object.getAy()!=0)
+            //    eta = (-object.getVy()+Math.sqrt(object.getVy()*object.getVy()-2*9.81f*object.getY()))/(-9.81);
+            //System.out.println(eta);
+
+            double ay = (object.getVy()*object.getVy())/(2*(object.getY()+0.001));
+            //System.err.println(ay);
+            if (Gdx.input.isKeyJustPressed(Input.Keys.L)) {
+                object.setAy((float) ay);
             }
 
-            //request possible changes ( e.g Ax,Ay )
-            inputManager.pollInput(this, delta);
 
             //pos update 2nd derivative
-            object.setVx(object.getVx()+object.getAx()*delta);
-            object.setVy(object.getVy()+object.getAy()*delta);
-            object.setY(object.getY()+object.getVy()*delta);
-            object.setX(object.getX()+object.getVx()*delta);
+            object.addVelocityX(object.getAx()*delta);
+            object.addVelocityY(object.getAy()*delta);
+            object.addX(object.getVx()*delta);
+            object.addY(object.getVy()*delta);
 
             //collision with y=0
             if (object.getY()<0) {
                 object.setY(0);
                 object.setVy(-object.getVy()*0.5f);
-
                 //if (Math.abs(object.getVy())<0.05) object.setVy(0);
                 //if (Math.abs(object.getAy())<0.1) object.setAy(0);
             }
+            object.calcPredictedPosition(1);
         }
     }
     public void addForeGroundObject(SimObject object) {

@@ -12,7 +12,7 @@ public class SimulationScreen implements Screen {
 
     public SimulationScreen() {
         camera = new OrthographicCamera();
-        camera.setToOrtho(false, Gdx.graphics.getWidth()/100f, Gdx.graphics.getHeight()/100f);
+        camera.setToOrtho(false, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         renderer = new SimulationRenderer(camera);
         world = new SimulationWorld(camera);
     }
@@ -20,9 +20,7 @@ public class SimulationScreen implements Screen {
     public void render(float delta) {
 
 
-        if (!world.freeCam) {
-            world.step(delta);
-        }
+        world.step(delta);
 
         renderer.render(world);
         camera.update();

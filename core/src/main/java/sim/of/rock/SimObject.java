@@ -7,14 +7,16 @@ public class SimObject {
     float scale=1;
 
     boolean anchored = false;
-    private float x;
-    private float y;
-    private float vx;
-    private float vy;
-    private float ax;
-    private float ay;
-    private float mass;
-    private float angle;
+    private float x =0;
+    float predictedX;
+    float predictedY;
+    private float y=0;
+    private float vx=0;
+    private float vy=0;
+    private float ax=0;
+    private float ay=0;
+    private float mass=1;
+    private float angle=0;
     private float angularVelocity;
     private float angularAcceleration;
 
@@ -24,6 +26,12 @@ public class SimObject {
         this.y = y;
         this.texture = new Texture("no-texture.png");
         this.anchored=false;
+    }
+    public SimObject(float x, float y,boolean anchored) {
+        this.x = x;
+        this.y = y;
+        this.texture = new Texture("no-texture.png");
+        this.anchored=anchored;
     }
     public SimObject(float x, float y,Texture texture, boolean anchored) {
         this.x = x;
@@ -44,12 +52,27 @@ public class SimObject {
         this.anchored=anchored;
     }
 
-
+    public void calcPredictedPosition(float delta) {
+        predictedX = x + vx*delta;
+        predictedY = y + vy*delta;
+    }
     public void addAccelerationForceX(float force) {
         ax+=force/mass;
     }
     public void addAccelerationForceY(float force) {
         ay+=force/mass;
+    }
+    public void addVelocityX(float v) {
+        vx+=v;
+    }
+    public void addVelocityY(float v) {
+        vy+=v;
+    }
+    public void addX(float v) {
+        x+=v;
+    }
+    public void addY(float v) {
+        y+=v;
     }
     public float getX() {
         return x;
